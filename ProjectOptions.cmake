@@ -146,6 +146,16 @@ set(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT
     )
 define_boolean_option(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT ${DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT})
 
+# DIY / clone xBuddy often lacks the LCD↔NeoPixel CS mux. WS2812 on shared SPI clocks the
+# ILI9488 → white screen / white flash. Diagnostic default ON with CUSTOM_BOARD (ppoff_v5 idea).
+# No heatbreak bypass here. NeoPixel-driven backlight will stay dark while this is ON.
+set(DIY_DISABLE_SHARED_SPI_STATUS_LEDS
+    ${CUSTOM_BOARD_NO_ONEWIRE_OTP}
+    CACHE BOOL
+          "DIY: do not drive status NeoPixels on the LCD SPI bus (shared-SPI white-screen diagnostic)."
+    )
+define_boolean_option(DIY_DISABLE_SHARED_SPI_STATUS_LEDS ${DIY_DISABLE_SHARED_SPI_STATUS_LEDS})
+
 # Status NeoPixel chain color order (3× SK6128/WS2812-class + LED4/WS2811 backlight green).
 # Stock ColorRGBW packing already shifts GRB on the wire; pick the order that matches the chips
 # so logical green reaches LED4's green (backlight) channel. Build separate artifacts per value.

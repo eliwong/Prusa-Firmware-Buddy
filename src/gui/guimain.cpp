@@ -29,6 +29,7 @@
 #if HAS_LEDS()
     #include <leds/led_manager.hpp>
 #endif
+#include <option/diy_disable_shared_spi_status_leds.h>
 
 #include <gui/screen/initial/screen_crash_dump.hpp>
 #include <gui/screen/initial/screen_print_readiness.hpp>
@@ -111,12 +112,15 @@ void gui_error_run(void) {
 
 #if HAS_LEDS()
     leds::LEDManager::instance().init();
+    // One-shot update; continuous NeoPixel TX on shared LCD SPI whites DIY panels.
+    leds::LEDManager::instance().update();
 #endif
 
     while (true) {
         gui::TickLoop();
 
-#if HAS_LEDS()
+        // GuiLedsWriter gates DIY SPI TX when DIY_DISABLE_SHARED_SPI_STATUS_LEDS.
+#if HAS_LEDS() && !DIY_DISABLE_SHARED_SPI_STATUS_LEDS()
         leds::LEDManager::instance().update();
 #endif
 

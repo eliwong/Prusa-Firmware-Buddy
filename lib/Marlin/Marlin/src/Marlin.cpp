@@ -33,6 +33,7 @@
 #include <option/has_phase_stepping.h>
 #include <option/custom_board_no_onewire_otp.h>
 #include <option/diy_status_neopixel_order.h>
+#include <option/diy_disable_shared_spi_status_leds.h>
 #include <option/has_ht_hotend.h>
 #if HAS_HT_HOTEND()
   #include <hotend_detect.hpp>
@@ -454,7 +455,9 @@ void setup() {
 
   // G-code serial marker (any baud ≠ 57600): proves which DIY build is running.
   #if CUSTOM_BOARD_NO_ONEWIRE_OTP()
-    #if DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
+    #if DIY_DISABLE_SHARED_SPI_STATUS_LEDS()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF-NEOPIXEL-MUTE");
+    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=GRB");
     #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=RGB");
