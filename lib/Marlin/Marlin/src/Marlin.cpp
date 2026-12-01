@@ -452,16 +452,16 @@ void setup() {
   SERIAL_ECHOLNPGM(SHORT_BUILD_VERSION);
   SERIAL_EOL();
 
-  // G-code serial marker (any baud ≠ 57600): proves which DIY NeoPixel order build is running.
+  // G-code serial marker (any baud ≠ 57600): proves which DIY build is running.
   #if CUSTOM_BOARD_NO_ONEWIRE_OTP()
     #if DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
-      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=GRB (stock wire; LED4 green=backlight)");
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=GRB");
     #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
-      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=RGB (WS2811-style; LED4 green=backlight)");
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=RGB");
     #elif DIY_STATUS_NEOPIXEL_ORDER_IS_BRG()
-      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=BRG (LED4 green=backlight)");
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=BRG");
     #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RBG()
-      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=RBG (LED4 green=backlight)");
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=RBG");
     #endif
   #endif
 
