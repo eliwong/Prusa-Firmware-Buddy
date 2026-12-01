@@ -31,6 +31,8 @@
 #include "Marlin.h"
 
 #include <option/has_phase_stepping.h>
+#include <option/custom_board_no_onewire_otp.h>
+#include <option/diy_status_neopixel_order.h>
 #include <option/has_ht_hotend.h>
 #if HAS_HT_HOTEND()
   #include <hotend_detect.hpp>
@@ -449,6 +451,19 @@ void setup() {
   SERIAL_CHAR(' ');
   SERIAL_ECHOLNPGM(SHORT_BUILD_VERSION);
   SERIAL_EOL();
+
+  // G-code serial marker (any baud ≠ 57600): proves which DIY NeoPixel order build is running.
+  #if CUSTOM_BOARD_NO_ONEWIRE_OTP()
+    #if DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=GRB (stock wire; LED4 green=backlight)");
+    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=RGB (WS2811-style; LED4 green=backlight)");
+    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_BRG()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=BRG (LED4 green=backlight)");
+    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RBG()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1 NEOPIXEL=RBG (LED4 green=backlight)");
+    #endif
+  #endif
 
   #if defined(STRING_DISTRIBUTION_DATE) && defined(STRING_CONFIG_H_AUTHOR)
     SERIAL_ECHO_MSG(

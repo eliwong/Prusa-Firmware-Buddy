@@ -6,6 +6,7 @@
 #include <common/marlin_vars.hpp>
 #include "neopixel.hpp"
 #include <option/has_side_leds.h>
+#include <option/diy_status_neopixel_order.h>
 #include <device/peripherals.hpp>
 
 #include <config_store/store_instance.hpp>
@@ -52,6 +53,26 @@ using StatusLeds = neopixel::LedsSPI10M5Hz<4, GuiLedsWriter::write>;
 static StatusLeds &get_status_leds() {
     static StatusLeds ret;
     return ret;
+}
+
+/// Pack logical RGB into ColorRGBW.data for the selected NeoPixel wire order.
+/// Stock ColorRGBW(r,g,b).data already shifts GRB on the wire (G then R then B).
+static constexpr uint32_t diy_status_neopixel_pack(uint8_t r, uint8_t g, uint8_t b) {
+#if DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
+    // Wire GRB (SK6128 / WS2812-class): ColorRGBW(r,g,b) → wire g,r,b
+    return leds::ColorRGBW(r, g, b).data;
+#elif DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
+    // Wire RGB (classic WS2811): need wire r,g,b → ColorRGBW(g,r,b)
+    return leds::ColorRGBW(g, r, b).data;
+#elif DIY_STATUS_NEOPIXEL_ORDER_IS_BRG()
+    // Wire BRG: need wire b,r,g → ColorRGBW(r,b,g)
+    return leds::ColorRGBW(r, b, g).data;
+#elif DIY_STATUS_NEOPIXEL_ORDER_IS_RBG()
+    // Wire RBG: need wire r,b,g → ColorRGBW(b,r,g)
+    return leds::ColorRGBW(b, r, g).data;
+#else
+    #error "Unhandled DIY_STATUS_NEOPIXEL_ORDER"
+#endif
 }
 
 #if HAS_SIDE_LEDS()
@@ -113,7 +134,7 @@ void LEDManager::update() {
 
     auto &status_leds = get_status_leds();
     for (uint8_t i = 0; i < data.size(); ++i) {
-        status_leds.set(data[i].data, i);
+        status_leds.set(diy_status_neopixel_pack(data[i].r, data[i].g, data[i].b), i);
     }
 
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
@@ -218,8 +239,10 @@ void LEDManager::enter_power_panic() {
 }
 
 void LEDManager::set_lcd_brightness(uint8_t brightness) {
-    // LCD backlight is connected to the green channel of the fourth LED (index 3) on the status strip
-    get_status_leds().set(ColorRGBW(0, (std::min<uint8_t>(brightness, 100) * 255) / 100, 0).data, 3);
+    // LCD backlight is connected to the green channel of the fourth LED (index 3) on the status strip.
+    // Remap through DIY_STATUS_NEOPIXEL_ORDER so logical green hits the WS2811/SK green pin.
+    const uint8_t level = (std::min<uint8_t>(brightness, 100) * 255) / 100;
+    get_status_leds().set(diy_status_neopixel_pack(0, level, 0), 3);
 }
 
 } // namespace leds

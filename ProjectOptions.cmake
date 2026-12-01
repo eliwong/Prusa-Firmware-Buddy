@@ -146,6 +146,18 @@ set(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT
     )
 define_boolean_option(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT ${DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT})
 
+# Status NeoPixel chain color order (3× SK6128/WS2812-class + LED4/WS2811 backlight green).
+# Stock ColorRGBW packing already shifts GRB on the wire; pick the order that matches the chips
+# so logical green reaches LED4's green (backlight) channel. Build separate artifacts per value.
+set(DIY_STATUS_NEOPIXEL_ORDER
+    "GRB"
+    CACHE STRING
+          "DIY status NeoPixel wire color order: GRB (stock/SK6128), RGB (classic WS2811), BRG, or RBG."
+    )
+define_enum_option(
+  NAME DIY_STATUS_NEOPIXEL_ORDER VALUE ${DIY_STATUS_NEOPIXEL_ORDER} ALL_VALUES "GRB;RGB;BRG;RBG"
+  )
+
 if(${BOARD} STREQUAL "XL_DEV_KIT_XLB")
   set(WUI
       "NO"
