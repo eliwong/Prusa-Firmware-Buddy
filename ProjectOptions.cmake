@@ -118,8 +118,9 @@ define_boolean_option(CUSTOM_BOARD_NO_ONEWIRE_OTP ${CUSTOM_BOARD_NO_ONEWIRE_OTP}
 #   is usually correct. Enable only if brand orange still reads as blue with INVOFF.
 # - MADCTL readback on clones often fails (SPI MISO), causing lcd::communication_check to
 #   reinit the panel every ~2s → whole-screen white flash. Skip that check by default.
+# Display DIY flags default OFF so CUSTOM_BOARD alone = OTP-only (stock Prusa panel tests).
 set(DIY_ILI9488_INVERSION_OFF
-    ${CUSTOM_BOARD_NO_ONEWIRE_OTP}
+    OFF
     CACHE BOOL
           "DIY ILI9488: use Display Inversion OFF (CMD 0x20) instead of ON (0x21)."
     )
@@ -131,7 +132,7 @@ set(DIY_ILI9488_BGR
     )
 define_boolean_option(DIY_ILI9488_BGR ${DIY_ILI9488_BGR})
 set(DIY_ILI9488_SKIP_MADCTL_CHECK
-    ${CUSTOM_BOARD_NO_ONEWIRE_OTP}
+    OFF
     CACHE BOOL
           "DIY ILI9488: skip MADCTL readback health check (avoids periodic full LCD reinit/flash)."
     )
@@ -147,14 +148,23 @@ set(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT
 define_boolean_option(DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT ${DIY_ILI9488_DISABLE_PANEL_PWM_BACKLIGHT})
 
 # DIY / clone xBuddy often lacks the LCD↔NeoPixel CS mux. WS2812 on shared SPI clocks the
-# ILI9488 → white screen / white flash. Diagnostic default ON with CUSTOM_BOARD (ppoff_v5 idea).
-# No heatbreak bypass here. NeoPixel-driven backlight will stay dark while this is ON.
+# ILI9488 → white screen / white flash. Default OFF — enable only for mute diagnostics.
+# NeoPixel-driven backlight will stay dark while this is ON. No heatbreak bypass.
 set(DIY_DISABLE_SHARED_SPI_STATUS_LEDS
-    ${CUSTOM_BOARD_NO_ONEWIRE_OTP}
+    OFF
     CACHE BOOL
           "DIY: do not drive status NeoPixels on the LCD SPI bus (shared-SPI white-screen diagnostic)."
     )
 define_boolean_option(DIY_DISABLE_SHARED_SPI_STATUS_LEDS ${DIY_DISABLE_SHARED_SPI_STATUS_LEDS})
+
+# Optional: disable PG0 acFault / power-panic (floating pin SoftReset loop). Default OFF so
+# OTP-only / stock-screen tests keep AC-fault behavior; turn ON only for ACFAULT-OFF diagnostics.
+set(DIY_DISABLE_AC_FAULT
+    OFF
+    CACHE BOOL
+          "DIY: disable PG0 acFault ISR and power-panic (no AC sense on DIY boards)."
+    )
+define_boolean_option(DIY_DISABLE_AC_FAULT ${DIY_DISABLE_AC_FAULT})
 
 # Status NeoPixel chain color order (3× SK6128/WS2812-class + LED4/WS2811 backlight green).
 # Stock ColorRGBW packing already shifts GRB on the wire; pick the order that matches the chips

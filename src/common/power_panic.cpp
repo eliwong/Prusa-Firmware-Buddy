@@ -87,7 +87,7 @@
     #include "ili9488.hpp"
 #endif
 
-#include <option/custom_board_no_onewire_otp.h>
+#include <option/diy_disable_ac_fault.h>
 
 #include <option/has_leds.h>
 #if HAS_LEDS()
@@ -927,11 +927,11 @@ void panic_loop() {
 std::atomic<bool> ac_fault_enabled = false;
 
 void check_ac_fault_at_startup() {
-#if CUSTOM_BOARD_NO_ONEWIRE_OTP()
+#if DIY_DISABLE_AC_FAULT()
     // DIY boards typically have no AC-sense circuitry on PG0 (Pull::none).
     // A floating/low acFault pin triggers the idle path:
     //   WaitingToDie → ili9488_power_down() (white panel) → 5s → sys_reset()
-    // Diagnostic: disable AC fault / power panic only (CLEAN-v1-ACFAULT-OFF).
+    // Opt-in via DIY_DISABLE_AC_FAULT (OTP-only builds keep stock AC-fault ON).
     log_warning(PowerPanic, "DIY: AC fault / power panic disabled (no AC sense on PG0)");
     ac_fault_enabled = false;
     HAL_NVIC_DisableIRQ(buddy::hw::acFault.getIRQn());
@@ -945,7 +945,7 @@ void check_ac_fault_at_startup() {
 }
 
 void ac_fault_isr() {
-#if CUSTOM_BOARD_NO_ONEWIRE_OTP()
+#if DIY_DISABLE_AC_FAULT()
     return;
 #endif
     if (!ac_fault_enabled) {
@@ -1144,7 +1144,7 @@ void ac_fault_isr() {
 }
 
 bool is_ac_fault_active() {
-#if CUSTOM_BOARD_NO_ONEWIRE_OTP()
+#if DIY_DISABLE_AC_FAULT()
     return false;
 #else
     return buddy::hw::acFault.read() == buddy::hw::Pin::State::low;

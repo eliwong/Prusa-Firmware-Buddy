@@ -34,6 +34,10 @@
 #include <option/custom_board_no_onewire_otp.h>
 #include <option/diy_status_neopixel_order.h>
 #include <option/diy_disable_shared_spi_status_leds.h>
+#include <option/diy_disable_ac_fault.h>
+#include <option/diy_ili9488_inversion_off.h>
+#include <option/diy_ili9488_skip_madctl_check.h>
+#include <option/diy_ili9488_bgr.h>
 #include <option/has_ht_hotend.h>
 #if HAS_HT_HOTEND()
   #include <hotend_detect.hpp>
@@ -455,16 +459,21 @@ void setup() {
 
   // G-code serial marker (any baud ≠ 57600): proves which DIY build is running.
   #if CUSTOM_BOARD_NO_ONEWIRE_OTP()
-    #if DIY_DISABLE_SHARED_SPI_STATUS_LEDS()
+    #if !DIY_ILI9488_INVERSION_OFF() && !DIY_ILI9488_BGR() && !DIY_ILI9488_SKIP_MADCTL_CHECK() \
+        && !DIY_DISABLE_SHARED_SPI_STATUS_LEDS() && !DIY_DISABLE_AC_FAULT()
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: OTP-ONLY-v1 (stock display/AC-fault/NeoPixel)");
+    #elif DIY_DISABLE_SHARED_SPI_STATUS_LEDS()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF-NEOPIXEL-MUTE");
-    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
+    #elif DIY_DISABLE_AC_FAULT() && DIY_STATUS_NEOPIXEL_ORDER_IS_GRB()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=GRB");
-    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
+    #elif DIY_DISABLE_AC_FAULT() && DIY_STATUS_NEOPIXEL_ORDER_IS_RGB()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=RGB");
-    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_BRG()
+    #elif DIY_DISABLE_AC_FAULT() && DIY_STATUS_NEOPIXEL_ORDER_IS_BRG()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=BRG");
-    #elif DIY_STATUS_NEOPIXEL_ORDER_IS_RBG()
+    #elif DIY_DISABLE_AC_FAULT() && DIY_STATUS_NEOPIXEL_ORDER_IS_RBG()
       SERIAL_ECHOLNPGM("DIY-MK4 marker: CLEAN-v1-ACFAULT-OFF NEOPIXEL=RBG");
+    #else
+      SERIAL_ECHOLNPGM("DIY-MK4 marker: CUSTOM_BOARD (see build flags)");
     #endif
   #endif
 
