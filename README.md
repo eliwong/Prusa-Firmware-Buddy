@@ -105,6 +105,8 @@ See the detailed testing guide in our [comprehensive testing guide].
 
 To install custom firmware, you have to break the appendix on the board. Learn how to in the following article https://help.prusa3d.com/article/zoiw36imrs-flashing-custom-firmware.
 
+DIY xBuddy boards aiming for official `.bbf` packages: see [自制 xBuddy 板刷官方固件：能力边界](doc/official-firmware-capability.md).
+
 ## Feedback
 
 - [Feature Requests from Community](https://github.com/prusa3d/Prusa-Firmware-Buddy/labels/feature%20request)
